@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- List View -->
+    <record id="view_chronos_coffee_lot_list" model="ir.ui.view">
+        <field name="name">chronos.coffee.lot.list</field>
+        <field name="model">chronos.coffee.lot</field>
+        <field name="arch" type="xml">
+            <list string="Lotes de Café Chronos">
+                <field name="name"/>
+                <field name="lot_code"/>
+                <field name="silo_code"/>
+                <field name="producer_id"/>
+                <field name="tenant_id"/>
+                <field name="coffee_variety"/>
+                <field name="processing_type"/>
+                <field name="sca_score"/>
+                <field name="moisture_pct"/>
+                <field name="co2_pressure_bar"/>
+                <field name="contract_months"/>
+            </list>
+        </field>
+    </record>
+
+    <!-- Form View -->
+    <record id="view_chronos_coffee_lot_form" model="ir.ui.view">
+        <field name="name">chronos.coffee.lot.form</field>
+        <field name="model">chronos.coffee.lot</field>
+        <field name="arch" type="xml">
+            <form string="Lote de Café Chronos">
+                <sheet>
+                    <div class="oe_title">
+                        <label for="name"/>
+                        <h1>
+                            <field name="name" placeholder="Ex: LOTE-2026-BOURBON-01"/>
+                        </h1>
+                    </div>
+                    <group>
+                        <group string="Identificação e Atores">
+                            <field name="lot_id"/>
+                            <field name="silo_code"/>
+                            <field name="lot_code"/>
+                            <field name="producer_id"/>
+                            <field name="tenant_id"/>
+                        </group>
+                        <group string="Origem e Manejo">
+                            <field name="country_id"/>
+                            <field name="state_id"/>
+                            <field name="city_ibge_hex"/>
+                            <field name="harvest_date"/>
+                            <field name="storage_date"/>
+                        </group>
+                    </group>
+                    <notebook>
+                        <page string="Qualidade &amp; Atmosfera" name="quality_atmosphere">
+                            <group>
+                                <group string="Perfil do Café">
+                                    <field name="coffee_variety"/>
+                                    <field name="processing_type"/>
+                                    <field name="sca_score"/>
+                                    <field name="moisture_pct"/>
+                                </group>
+                                <group string="Atmosfera CO2 &amp; Contrato">
+                                    <field name="co2_pressure_bar"/>
+                                    <field name="contract_months"/>
+                                </group>
+                            </group>
+                        </page>
+                        <page string="Payload E-Ink &amp; Segurança" name="eink_security">
+                            <group>
+                                <field name="nonce_hex"/>
+                                <field name="hmac_sig"/>
+                                <field name="ecdsa_sig"/>
+                                <field name="payload_128b" readonly="1"/>
+                            </group>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <!-- Search View -->
+    <record id="view_chronos_coffee_lot_search" model="ir.ui.view">
+        <field name="name">chronos.coffee.lot.search</field>
+        <field name="model">chronos.coffee.lot</field>
+        <field name="arch" type="xml">
+            <search string="Buscar Lotes de Café">
+                <field name="name"/>
+                <field name="lot_code"/>
+                <field name="silo_code"/>
+                <field name="producer_id"/>
+                <field name="tenant_id"/>
+                <field name="coffee_variety"/>
+                <separator/>
+                <filter string="Bourbon Amarelo" name="filter_bouram" domain="[('coffee_variety', '=', 'BOURAM')]"/>
+                <filter string="SCA >= 85" name="filter_sca_85" domain="[('sca_score', '>=', 85.0)]"/>
+                <filter string="Natural" name="filter_natu" domain="[('processing_type', '=', 'NATU')]"/>
+                <group expand="0" string="Agrupar Por">
+                    <filter string="Produtor" name="group_producer" context="{'group_by': 'producer_id'}"/>
+                    <filter string="Locatário / Cooperativa" name="group_tenant" context="{'group_by': 'tenant_id'}"/>
+                    <filter string="Variedade" name="group_variety" context="{'group_by': 'coffee_variety'}"/>
+                    <filter string="Processamento" name="group_processing" context="{'group_by': 'processing_type'}"/>
+                    <filter string="Estado (UF)" name="group_state" context="{'group_by': 'state_id'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+
+    <!-- Action -->
+    <record id="action_chronos_coffee_lot" model="ir.actions.act_window">
+        <field name="name">Lotes de Café</field>
+        <field name="res_model">chronos.coffee.lot</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_chronos_coffee_lot_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">
+                Cadastre o primeiro lote de café Chronos
+            </p>
+            <p>
+                Gerencie a origem, qualidade SCA, umidade, pressão de CO2 e o payload E-Ink de 128 bytes.
+            </p>
+        </field>
+    </record>
+
+    <!-- App Menu Principal -->
+    <menuitem id="menu_chronos_coffee_lot_root"
+              name="Chronos Café"
+              sequence="15"/>
+
+    <menuitem id="menu_chronos_coffee_lot_list"
+              name="Lotes de Café"
+              parent="menu_chronos_coffee_lot_root"
+              action="action_chronos_coffee_lot"
+              sequence="10"/>
+</odoo>
