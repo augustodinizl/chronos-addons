@@ -1,0 +1,110 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Ação de Relatório Imprimível (aparece no botão Imprimir do Formulário e Lista) -->
+    <record id="action_report_chronos_coffee_lot_eink" model="ir.actions.report">
+        <field name="name">Etiqueta E-Ink (Tela Micro-Silo)</field>
+        <field name="model">chronos.coffee.lot</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">chronos_coffee_lot.report_coffee_lot_eink_template</field>
+        <field name="report_file">chronos_coffee_lot.report_coffee_lot_eink_template</field>
+        <field name="print_report_name">'E-Ink_%s_%s' % (object.lot_code or 'LOTE', object.silo_code or 'SILO')</field>
+        <field name="binding_model_id" ref="model_chronos_coffee_lot"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <!-- Template QWeb Monocrático P&B (Simulação da Tela E-Ink 7.5") -->
+    <template id="report_coffee_lot_eink_template">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="o">
+                <t t-call="web.basic_layout">
+                    <div class="page" style="font-family: 'Courier New', Courier, monospace; color: #000000; padding: 10px;">
+                        <div style="border: 4px solid #000000; padding: 16px; background-color: #ffffff;">
+                            
+                            <!-- Cabeçalho E-Ink -->
+                            <div style="border-bottom: 3px solid #000000; padding-bottom: 10px; margin-bottom: 14px;">
+                                <table style="width: 100%; border-collapse: collapse;">
+                                    <tr>
+                                        <td style="width: 70%; vertical-align: middle;">
+                                            <div style="font-size: 11px; font-weight: bold; letter-spacing: 2px;">PROJETO CHRONOS — COFRE ATMOSFÉRICO ATIVO</div>
+                                            <div style="font-size: 24px; font-weight: bold; margin-top: 4px;">
+                                                <t t-esc="o.silo_code or 'S-000000'"/>
+                                            </div>
+                                            <div style="font-size: 13px; margin-top: 2px;">
+                                                LOTE: <strong><t t-esc="o.name"/></strong> (<t t-esc="o.lot_code"/>)
+                                            </div>
+                                        </td>
+                                        <td style="width: 30%; text-align: right; vertical-align: middle;">
+                                            <div style="border: 2px solid #000000; padding: 6px; display: inline-block; text-align: center;">
+                                                <div style="font-size: 10px; font-weight: bold;">ATMOSFERA CO2</div>
+                                                <div style="font-size: 20px; font-weight: bold;">
+                                                    <t t-esc="'%.2f' % (o.co2_pressure_bar or 0.0)"/> bar
+                                                </div>
+                                                <div style="font-size: 10px;">CONTRATO: <t t-esc="o.contract_months"/>m</div>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                            <!-- Corpo: Quadrantes de Dados + QR Code -->
+                            <table style="width: 100%; border-collapse: collapse; margin-bottom: 14px;">
+                                <tr>
+                                    <!-- Coluna Esquerda: Origem e Atores -->
+                                    <td style="width: 36%; vertical-align: top; border-right: 2px solid #000000; padding-right: 12px;">
+                                        <div style="font-size: 11px; font-weight: bold; background-color: #000000; color: #ffffff; padding: 3px 6px; margin-bottom: 8px;">
+                                            1. ORIGEM &amp; CUSTÓDIA
+                                        </div>
+                                        <div style="font-size: 12px; line-height: 1.5;">
+                                            <div><strong>PAÍS/UF:</strong> <t t-esc="o.country_id.code or 'BR'"/>-<t t-esc="o.state_id.code or 'MG'"/></div>
+                                            <div><strong>IBGE HEX:</strong> <t t-esc="o.city_ibge_hex or '0000'"/></div>
+                                            <div style="margin-top: 6px;"><strong>PRODUTOR:</strong><br/><t t-esc="o.producer_id.name"/></div>
+                                            <div style="margin-top: 6px;"><strong>LOCATÁRIO:</strong><br/><t t-esc="o.tenant_id.name"/></div>
+                                            <div style="margin-top: 6px;"><strong>COLHEITA:</strong> <t t-esc="o.harvest_date"/></div>
+                                            <div><strong>ARMAZEN.:</strong> <t t-esc="o.storage_date"/></div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Coluna Central: Qualidade do Café -->
+                                    <td style="width: 36%; vertical-align: top; border-right: 2px solid #000000; padding: 0 12px;">
+                                        <div style="font-size: 11px; font-weight: bold; background-color: #000000; color: #ffffff; padding: 3px 6px; margin-bottom: 8px;">
+                                            2. QUALIDADE DO GRÃO
+                                        </div>
+                                        <div style="font-size: 12px; line-height: 1.5;">
+                                            <div><strong>VARIEDADE:</strong><br/><span style="font-size: 14px; font-weight: bold;"><t t-esc="dict(o._fields['coffee_variety'].selection).get(o.coffee_variety, o.coffee_variety)"/></span></div>
+                                            <div style="margin-top: 6px;"><strong>PROCESSO:</strong><br/><t t-esc="dict(o._fields['processing_type'].selection).get(o.processing_type, o.processing_type)"/></div>
+                                            <div style="margin-top: 8px; border-top: 1px dashed #000000; padding-top: 6px;">
+                                                <table style="width: 100%;">
+                                                    <tr>
+                                                        <td><strong>SCA:</strong><br/><span style="font-size: 18px; font-weight: bold;"><t t-esc="'%.1f' % (o.sca_score or 0.0)"/></span> pts</td>
+                                                        <td><strong>UMIDADE:</strong><br/><span style="font-size: 18px; font-weight: bold;"><t t-esc="'%.1f' % (o.moisture_pct or 0.0)"/>%</span></td>
+                                                    </tr>
+                                                </table>
+                                            </div>
+                                        </div>
+                                    </td>
+
+                                    <!-- Coluna Direita: QR Code -->
+                                    <td style="width: 28%; vertical-align: middle; text-align: center; padding-left: 10px;">
+                                        <img t-att-src="'/report/barcode/?barcode_type=QR&amp;value=%s&amp;width=150&amp;height=150' % (o.payload_128b or o.name)"
+                                             style="width: 145px; height: 145px; border: 1px solid #000000; padding: 4px;" alt="QR Code Payload"/>
+                                        <div style="font-size: 9px; font-weight: bold; margin-top: 4px;">AUDITORIA OFFLINE 128B</div>
+                                        <div style="font-size: 9px;">NONCE: <t t-esc="o.nonce_hex"/></div>
+                                    </td>
+                                </tr>
+                            </table>
+
+                            <!-- Rodapé: Payload 128 Bytes ASCII -->
+                            <div style="border-top: 3px solid #000000; padding-top: 8px; font-size: 10px;">
+                                <div style="font-weight: bold; margin-bottom: 3px;">PAYLOAD E-INK (128 BYTES ASCII):</div>
+                                <div style="word-break: break-all; background-color: #f4f4f4; border: 1px solid #000000; padding: 6px; font-size: 10px; letter-spacing: 0.5px;">
+                                    <t t-esc="o.payload_128b"/>
+                                </div>
+                            </div>
+
+                        </div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

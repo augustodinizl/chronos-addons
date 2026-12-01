@@ -10,6 +10,7 @@
     'data': [
         'security/ir.model.access.csv',
         'views/coffee_lot_views.xml',
+        'reports/coffee_lot_eink_report.xml',
     ],
     'installable': True,
     'application': True,
